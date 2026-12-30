@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # sta380package.example
 
 <!-- badges: start -->
@@ -39,16 +38,3 @@ None of these folders are part of the package.
 
 - `submissions/2027/` holds the example files for each project checkpoint: group formation, proposal, and basic implementation.
 - `submissions/2026/` and `shiny-app/` are archived from a previous year of the course, when the project was an MCMC package with a Shiny app.
-=======
-This package is an example for educational purposes only.
-
-You can download the contents of this `R` package using
-```
-remotes::install_github("annahuynhly/sta380package.example")
-```
-
-Feel free to use the following to view documentation for the functions:
-- `??sta380package.example::rbivariate.mh_ind`
-- `??sta380package.example::rbivariate.rwmh`
-- `??sta380package.example::gibbs_sampler`
->>>>>>> 98c45ea55771da9d3a6ec63849a77f1855cb332f
