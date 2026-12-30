@@ -1,0 +1,10 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  my-vignette: my-vignette.html
+  articles/profiling: profiling.html
+last_built: 2026-12-30T00:56Z
+urls:
+  reference: https://annahuynhly.github.io/sta380package.example/reference
+  article: https://annahuynhly.github.io/sta380package.example/articles
