@@ -3,7 +3,6 @@
 export(gibbs_sampler)
 export(rbivariate.mh_ind)
 export(rbivariate.rwmh)
-importFrom(mvtnorm,dmvnorm)
 importFrom(stats,dnorm)
 importFrom(stats,rnorm)
 importFrom(stats,runif)

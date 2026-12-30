@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[dvipsnames]{xcolor} % adding colour
+\usepackage{amsmath}            % adding math equations
+\usepackage{natbib}             % adding BibTeX support
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.5em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newcommand{\note}[1]{{\color{WildStrawberry}#1}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\textbf{STA380 Project Proposal}} \\[0.5em]
+  {\large Simulating the Bivariate Gaussian Distribution Using MCMC Methods} \\[0.5em]
+  Example Group \quad $\cdot$ \quad University of Toronto Mississauga
+\end{center}
+
+\note{This is an example proposal. Coloured text represents comments for you and should not appear in your own proposal. Since this example comes with all of its code, you may not use MCMC methods for your project.}
+
+\section*{1. Project Topic}
+Simulating the bivariate Gaussian distribution using three introductory Markov chain Monte Carlo (MCMC) methods. \note{(Original ideas need instructor approval.)}
+
+\section*{2. Statistical Concept}
+MCMC builds a sequence $Y_1, Y_2, \dots$ whose long-run distribution is a target $\pi$ that is hard to sample from directly. Our target is the bivariate Gaussian with mean $\mu$ and covariance $\Sigma$, which we can sample directly, so we know the right answer to check against. We implement three methods:
+\begin{itemize}
+  \item \textbf{Independence Metropolis--Hastings} \citep{metropolis1953, hastings1970}: propose $V_t$ from a fixed $q$ (the standard bivariate Gaussian) and accept with probability $\min\{1, \pi(V_t)q(Y_t)/(\pi(Y_t)q(V_t))\}$.
+  \item \textbf{Random walk Metropolis--Hastings} \citep{metropolis1953, hastings1970}: propose $V_t = Y_t + Z_t$ with independent Gaussian increments and accept with probability $\min\{1, \pi(V_t)/\pi(Y_t)\}$.
+  \item \textbf{Gibbs sampler} \citep{geman1984, gelfand1990}: alternately draw each coordinate from its Gaussian conditional distribution given the other.
+\end{itemize}
+
+\note{In this example proposal, I kept it more concise since most groups will stick with a topic within the scope of the course and I plan to cover MCMC methods at the end. For most original cases, I expect more formulas and a step by step outline of the actual proposed algorithm as it's unlikely for me to be familiar with them.}
+
+\section*{3. Simulation or Dataset}
+Pure simulation; no dataset is used. We simulate $\mu_1 = \mu_2 = 0$, $\sigma_1 = \sigma_2 = 1$ and correlation $\rho = 0.7$, and the functions accept any valid $\mu$ and $\Sigma$.
+
+\section*{4. Planned Functions}
+All three functions take the same arguments: \texttt{N} (number of samples kept), \texttt{burn} (burn-in draws discarded), \texttt{Y0} (starting state, a length-2 vector), \texttt{sigma\_matrix} (the $2\times 2$ covariance matrix) and \texttt{mu\_vec} (the mean vector). Each returns an $N \times 2$ matrix of samples.
+\begin{itemize}
+  \item \texttt{rbivariate.mh\_ind()}: draws $N+\text{burn}$ proposals and uniforms; at each step it computes the acceptance probability above and either moves to the proposal or stays.
+  \item \texttt{rbivariate.rwmh()}: the same loop with a random walk proposal.
+  \item \texttt{gibbs\_sampler()}: at each step it draws $X$ given the current $Y$, then $Y$ given the new $X$, from the conditional Gaussian variates.
+\end{itemize}
+Each loop is written from scratch in base R. The vignette will also include scatterplots, histograms and Q--Q plots, and trace and autocorrelation plots.
+
+\section*{5. Checking Your Results}
+We will compare the simulated means, standard deviations and correlation to $\mu$, $\sigma_1,\sigma_2$ and $\rho$, using \texttt{testthat} \citep{wickham2011testthat} with \texttt{set.seed()} and a tolerance. We will also compare the histograms to the true marginal Gaussian, and use trace and autocorrelation plots to check that the chains mix. In the package, we will test that invalid inputs give informative errors.
+
+\section*{6. Generative AI Statement}
+Claude (Anthropic) was used to proof read the example. \note{State exactly what you used it for, or that you did not use it.}
+
+\nocite{*}
+\bibliographystyle{abbrvnat}
+\bibliography{bibliography}
+
+\note{References do not count towards the two-page limit.}
+
+\section*{Group Responsibilities (optional)}
+\note{This section does not count towards the page limit.} The team leader is Member 1, who also reviews all pull requests. Member 1 writes the independence sampler and its tests, Member 2 the random walk sampler and its tests, Member 3 the Gibbs sampler and its tests, Member 4 the vignette, Member 5 the profiling article and \texttt{pkgdown} website.
+
+\end{document}

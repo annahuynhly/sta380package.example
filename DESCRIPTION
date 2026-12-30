@@ -1,18 +1,28 @@
 Package: sta380package.example
 Title: STA380 Package Example
-Version: 0.0.0.9000
+Version: 0.0.1.0000
 Authors@R: 
     person("Anna", "Ly", , "annahuynh.ly@utoronto.ca", role = c("aut", "cre"),
-           c(ORCID = "0000-0002-0210-0342"))
-Description: What the package does (one paragraph).
+           comment = c(ORCID = "0000-0002-0210-0342"))
+Description: An example R package for the STA380 project. It simulates from
+    a bivariate Gaussian distribution using three introductory Markov chain
+    Monte Carlo methods: an independence Metropolis-Hastings algorithm, a
+    random walk Metropolis-Hastings algorithm, and a Gibbs sampler.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
-Depends: R (>= 3.5), mvtnorm
+Imports:
+    mvtnorm,
+    stats
 Suggests: 
-    testthat (>= 3.0.0),
     knitr,
-    rmarkdown
+    pkgload,
+    profvis,
+    rmarkdown,
+    testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
+URL: https://annahuynhly.github.io/sta380package.example/,
+    https://github.com/annahuynhly/sta380package.example
+BugReports: https://github.com/annahuynhly/sta380package.example/issues
+Config/roxygen2/version: 8.0.0

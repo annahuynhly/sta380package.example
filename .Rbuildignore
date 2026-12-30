@@ -1,5 +1,14 @@
 ^sta380package\.example\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
-^doc$
 ^Meta$
+^submissions$
+^shiny-app$
+^handoff\.md$
+^README\.Rmd$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$
+^vignettes/articles$
+^doc$

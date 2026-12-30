@@ -21,19 +21,84 @@ knitr::opts_chunk$set(fig.width=7, fig.height=6)
 library(sta380package.example)
 ```
 
-This vignette merely serves as an example on how to use the three functions within the `sta380package.example` package for simulating the bivariate Gaussian distribution using three introductory MCMC methods:
+# Statistical Concepts Explained
 
--   independent MH (Metropolis–Hastings) `sta380package.example::rbivariate.mh_ind()`,
+Markov chain Monte Carlo (MCMC) methods draw samples from a *target distribution* by simulating a Markov chain whose stationary distribution is that target. "Monte Carlo" refers to any method that relies on random simulation. 
 
--   random walk MH `sta380package.example::rbivariate.rwmh()`, and
+Many MCMC methods exist. This package implements three: independent Metropolis–Hastings (MH), random walk MH, and the Gibbs sampler. Here the target is a bivariate Gaussian distribution.
 
--   the Gibbs sampler `sta380package.example::gibbs_sampler()`.
+## Metropolis–Hastings
 
-In particular, the following examples are for generating random vectors from the bivariate Gaussian distribution with $\mu_{1} = \mu_{2} = 0$, $\sigma_{1} = \sigma_{2} = 1$ and correlation $\rho = 0.7$.
+Metropolis–Hastings algorithms are essentially a Markov chain version of the accept/reject algorithm.
 
-We also include examples on what the resultant samples appear to be, and comparisons between the three functions.
+Let $f$ be the target density and $g(y \mid x)$ a proposal density, meaning the density used to suggest a new value $y$ when the chain is at $x$. Choose a starting value $X^{(0)}$. Then, for $t = 1, 2, \dots$:
 
-# Independent Metropolis–Hastings
+1.  Generate a candidate $Y$ from $g(\cdot \mid X^{(t-1)})$.
+
+2.  Generate $U \sim \text{Uniform}(0, 1)$.
+
+3.  Set $X^{(t)} = Y$ (accept) if
+
+    $$
+    U \leq \min\left\{1, \frac{f(Y) \, g(X^{(t-1)} \mid Y)}{f(X^{(t-1)}) \, g(Y \mid X^{(t-1)})}\right\},
+    $$
+
+    and otherwise set $X^{(t)} = X^{(t-1)}$ (reject).
+
+### Independent Metropolis–Hastings
+
+The proposal ignores the current state, so $g(y \mid x) = g(y)$ and the ratio becomes
+
+$$
+\frac{f(Y) \, g(X^{(t-1)})}{f(X^{(t-1)}) \, g(Y)}.
+$$
+
+Our function uses a bivariate standard Gaussian for $g$.
+
+### Random Walk Metropolis–Hastings
+
+The candidate is a random step from the current state, $Y = X^{(t-1)} + Z$, where $Z$ has density $g_Z$. This gives $g(y \mid x) = g_Z(y - x)$. If $g_Z$ is symmetric about $0$, then $g(y \mid x) = g(x \mid y)$, the proposal densities cancel, and the ratio becomes
+
+$$
+\frac{f(Y)}{f(X^{(t-1)})}.
+$$
+
+Our function draws the two components of $Z$ independently, with $Z_j \sim N(0, \sigma_j^2)$.
+
+## Gibbs Sampler
+
+The Gibbs sampler targets a random vector $\mathbf{X} = (X_1, \dots, X_d)$ by updating one component at a time from its *full conditional* density $f_j(x_j \mid \mathbf{x}_{-j})$, where $\mathbf{x}_{-j}$ contains every component except the $j$th. We must be able to sample from each of these densities.
+
+Choose a starting value $\mathbf{X}^{(0)}$. Then, for $t = 1, 2, \dots$, generate in order
+
+$$
+\begin{aligned}
+X_1^{(t)} &\sim f_1(\cdot \mid X_2^{(t-1)}, \dots, X_d^{(t-1)}), \\
+X_2^{(t)} &\sim f_2(\cdot \mid X_1^{(t)}, X_3^{(t-1)}, \dots, X_d^{(t-1)}), \\
+&\;\;\vdots \\
+X_d^{(t)} &\sim f_d(\cdot \mid X_1^{(t)}, \dots, X_{d-1}^{(t)}).
+\end{aligned}
+$$
+
+Each update conditions on the most recent value of every other component.
+
+For our bivariate Gaussian with correlation $\rho$, the full conditionals are
+
+$$
+\begin{aligned}
+X_1 \mid X_2 = x_2 &\sim N\left(\mu_1 + \rho \frac{\sigma_1}{\sigma_2}(x_2 - \mu_2), \; \sigma_1^2 (1 - \rho^2)\right), \\
+X_2 \mid X_1 = x_1 &\sim N\left(\mu_2 + \rho \frac{\sigma_2}{\sigma_1}(x_1 - \mu_1), \; \sigma_2^2 (1 - \rho^2)\right).
+\end{aligned}
+$$
+The Gibbs sampler is a special case of MH. To update component $j$, we propose $\mathbf{y} = (y_j, \mathbf{x}_{-j})$ from the current state $\mathbf{x} = (x_j, \mathbf{x}_{-j})$ using the full conditional, $g(\mathbf{y} \mid \mathbf{x}) = f_j(y_j \mid \mathbf{x}_{-j})$. The target factors as $f(\mathbf{x}) = f_j(x_j \mid \mathbf{x}_{-j}) \, f_{-j}(\mathbf{x}_{-j})$, where $f_{-j}$ is the marginal density of the other components. The MH ratio is therefore
+
+$$
+\frac{f(\mathbf{y}) \, g(\mathbf{x} \mid \mathbf{y})}{f(\mathbf{x}) \, g(\mathbf{y} \mid \mathbf{x})}
+= \frac{f_j(y_j \mid \mathbf{x}_{-j}) \, f_{-j}(\mathbf{x}_{-j}) \, f_j(x_j \mid \mathbf{x}_{-j})}{f_j(x_j \mid \mathbf{x}_{-j}) \, f_{-j}(\mathbf{x}_{-j}) \, f_j(y_j \mid \mathbf{x}_{-j})}
+= 1.
+$$
+
+Every candidate is accepted, so the algorithm needs no accept/reject step.
 
 ## Generating Samples
 
@@ -44,8 +109,8 @@ burn <- 100
 rho <- 0.7
 sigma_matrix <- matrix(c(1, rho, rho, 1), nrow = 2, ncol = 2)
 mu_vec <- c(0, 0)
-test_pt1 = rmvnorm(n = 1, mean = c(0, 0), sigma = sigma_matrix)
-sim_attempt1 = rbivariate.mh_ind(N, burn, test_pt1, sigma_matrix, mu_vec)
+Y0 <- c(0, 0)
+sim_attempt1 = rbivariate.mh_ind(N, burn, Y0, sigma_matrix, mu_vec)
 ```
 
 ## Scatterplot
@@ -59,7 +124,7 @@ plot(sim_attempt1[,1], sim_attempt1[,2],
      via the independence Metropolis–Hastings algorithm.")
 ```
 
-## Checking Normality Assumptions
+## Checking Gaussian Assumptions
 
 ```{r}
 par(mfcol=c(2,2))
@@ -69,7 +134,7 @@ hist(sim_attempt1[,1], breaks=100, freq=FALSE,
      xlab = "Variable 1",
      col = "#6699FF", border = "white")
 lines(xx, dnorm(xx), col="red", lwd = 2, lty = 2)
-qqnorm(sim_attempt1[,1], main = "Normal Q–Q Plot for Variable 1",
+qqnorm(sim_attempt1[,1], main = "Gaussian Q–Q Plot for Variable 1",
        col = "#6699FF")
 qqline(sim_attempt1[,1], col="red", lwd = 2, lty = 2)
 
@@ -78,7 +143,7 @@ hist(sim_attempt1[,2], breaks=100, freq=FALSE,
      xlab = "Variable 2",
      col = "#05DEB2", border = "white")
 lines(xx, dnorm(xx), col="red", lwd = 2, lty = 2)
-qqnorm(sim_attempt1[,2], main = "Normal Q–Q Plot for Variable 2",
+qqnorm(sim_attempt1[,2], main = "Gaussian Q–Q Plot for Variable 2",
        col = "#05DEB2")
 qqline(sim_attempt1[,2], col="red", lwd = 2, lty = 2)
 ```
@@ -94,8 +159,8 @@ burn <- 100
 rho <- 0.7
 sigma_matrix <- matrix(c(1, rho, rho, 1), nrow = 2, ncol = 2)
 mu_vec <- c(0, 0)
-test_pt1 <- rmvnorm(n = 1, mean = c(0, 0), sigma = sigma_matrix)
-sim_attempt2 <- rbivariate.rwmh(N, burn, test_pt1, sigma_matrix, mu_vec)
+Y0 <- c(0, 0)
+sim_attempt2 <- rbivariate.rwmh(N, burn, Y0, sigma_matrix, mu_vec)
 ```
 
 ## Scatterplot
@@ -109,7 +174,7 @@ plot(sim_attempt2[,1], sim_attempt2[,2],
      via the Random Walk Metropolis–Hastings algorithm.")
 ```
 
-## Checking Normality Assumptions
+## Checking Gaussian Assumptions
 
 ```{r}
 par(mfcol=c(2,2))
@@ -119,7 +184,7 @@ hist(sim_attempt2[,1], breaks=100, freq=FALSE,
      xlab = "Variable 1",
      col = "#6699FF", border = "white")
 lines(xx, dnorm(xx), col="red", lwd = 2, lty = 2)
-qqnorm(sim_attempt2[,1], main = "Normal Q–Q Plot for Variable 1",
+qqnorm(sim_attempt2[,1], main = "Gaussian Q–Q Plot for Variable 1",
        col = "#6699FF")
 qqline(sim_attempt2[,1], col="red", lwd = 2, lty = 2)
 
@@ -128,7 +193,7 @@ hist(sim_attempt2[,2], breaks=100, freq=FALSE,
      xlab = "Variable 2",
      col = "#05DEB2", border = "white")
 lines(xx, dnorm(xx), col="red", lwd = 2, lty = 2)
-qqnorm(sim_attempt2[,2], main = "Normal Q–Q Plot for Variable 2",
+qqnorm(sim_attempt2[,2], main = "Gaussian Q–Q Plot for Variable 2",
        col = "#05DEB2")
 qqline(sim_attempt2[,2], col="red", lwd = 2, lty = 2)
 ```
@@ -144,8 +209,8 @@ burn <- 100
 rho <- 0.7
 sigma_matrix <- matrix(c(1, rho, rho, 1), nrow = 2, ncol = 2)
 mu_vec <- c(0, 0)
-test_pt1 <- rmvnorm(n = 1, mean = c(0, 0), sigma = sigma_matrix)
-sim_attempt3 <- gibbs_sampler(N, burn, test_pt1, sigma_matrix, mu_vec)
+Y0 <- c(0, 0)
+sim_attempt3 <- gibbs_sampler(N, burn, Y0, sigma_matrix, mu_vec)
 ```
 
 ## Scatterplot
@@ -156,10 +221,10 @@ plot(sim_attempt3[,1], sim_attempt3[,2],
      xlab = "Variable 1",
      ylab = "Variable 2",
      main = "Scatter plot of the simulated bivariate Gaussian samples obtained 
-     via the Random Walk Metropolis–Hastings algorithm.")
+     via the Gibbs sampler.")
 ```
 
-## Checking Normality Assumptions
+## Checking Gaussian Assumptions
 
 ```{r}
 par(mfcol=c(2,2))
@@ -169,7 +234,7 @@ hist(sim_attempt3[,1], breaks=100, freq=FALSE,
      xlab = "Variable 1",
      col = "#6699FF", border = "white")
 lines(xx, dnorm(xx), col="red", lwd = 2, lty = 2)
-qqnorm(sim_attempt3[,1], main = "Normal Q–Q Plot for Variable 1",
+qqnorm(sim_attempt3[,1], main = "Gaussian Q–Q Plot for Variable 1",
        col = "#6699FF")
 qqline(sim_attempt3[,1], col="red", lwd = 2, lty = 2)
 
@@ -178,7 +243,7 @@ hist(sim_attempt3[,2], breaks=100, freq=FALSE,
      xlab = "Variable 2",
      col = "#05DEB2", border = "white")
 lines(xx, dnorm(xx), col="red", lwd = 2, lty = 2)
-qqnorm(sim_attempt3[,2], main = "Normal Q–Q Plot for Variable 2",
+qqnorm(sim_attempt3[,2], main = "Gaussian Q–Q Plot for Variable 2",
        col = "#05DEB2")
 qqline(sim_attempt3[,2], col="red", lwd = 2, lty = 2)
 ```
@@ -200,6 +265,8 @@ sapply(sims, function(m) sd(m[,1]))
 sapply(sims, function(m) cor(m[,1], m[,2]))
 ```
 
-# Bibliography
+# Generative AI Statement
 
-Note: you should have more citations than me; I purposely excluded ones that you should also use to prevent you from copying and pasting my work.
+Claude Code (Anthropic) was used to double check issues within the package, and helped write tests to achieve 100% coverage.
+
+# Bibliography

@@ -2,7 +2,7 @@
 % Please edit documentation in R/mcmc_example.R
 \name{gibbs_sampler}
 \alias{gibbs_sampler}
-\title{A Gibbs sampler for Generating the bivariate Gaussian distribution.}
+\title{A Gibbs sampler for generating the bivariate Gaussian distribution.}
 \usage{
 gibbs_sampler(N, burn, Y0, sigma_matrix, mu_vec)
 }
@@ -10,30 +10,31 @@ gibbs_sampler(N, burn, Y0, sigma_matrix, mu_vec)
 \item{N}{represents the number of samples to retain after discarding the
 number of burn-in samples.}
 
-\item{burn}{of initial samples to discard as burn-in, to reduce the
+\item{burn}{number of initial samples to discard as burn-in, to reduce the
 dependence from the starting state.}
 
-\item{Y0}{represents the initial state of the MCMC chain.}
+\item{Y0}{represents the initial state of the MCMC chain: a numeric vector
+of length 2.}
 
 \item{sigma_matrix}{a 2x2 positive definite covariance matrix of the
-target bivariate normal distribution from which we want to sample.}
+target bivariate Gaussian distribution from which we want to sample.}
 
 \item{mu_vec}{a vector of size 2 that represents the means of the
-target bivariate normal distribution from which we want to sample.}
+target bivariate Gaussian distribution from which we want to sample.}
 }
 \value{
-a list of samples generated using the Gibb sampler.
+an Nx2 matrix (columns \code{X} and \code{Y}) of samples generated using the
+Gibbs sampler.
 }
 \description{
-A Gibbs sampler for Generating the bivariate Gaussian distribution.
+A Gibbs sampler for generating the bivariate Gaussian distribution.
 }
 \examples{
 set.seed(1)
-N <- 100000
-burn <- 100
 rho <- 0.7
 sigma_matrix <- matrix(c(1, rho, rho, 1), nrow = 2, ncol = 2)
 mu_vec <- c(0, 0)
-test_pt1 <- rmvnorm(n = 1, mean = c(0, 0), sigma = sigma_matrix)
-sim_attempt3 <- gibbs_sampler(N, burn, test_pt1, sigma_matrix, mu_vec)
+sim <- gibbs_sampler(N = 1000, burn = 100, Y0 = c(0, 0),
+                     sigma_matrix = sigma_matrix, mu_vec = mu_vec)
+colMeans(sim)
 }
