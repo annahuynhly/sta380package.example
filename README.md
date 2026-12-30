@@ -10,6 +10,8 @@ bivariate Gaussian distribution using three introductory MCMC methods:
 - `rbivariate.rwmh()`: random walk Metropolis–Hastings, and
 - `gibbs_sampler()`: the Gibbs sampler.
 
+The website link is [annahuynhly.github.io/sta380package.example/](https://github.com/annahuynhly/sta380package.example).
+
 ## Installation
 
 You can install the development version from
